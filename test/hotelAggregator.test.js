@@ -10,8 +10,10 @@ test('keeps the cheapest supplier offer and includes hotels listed by one suppli
   ]);
 
   assert.deepEqual(hotels, [
-    { hotelId: 'b1', name: 'Holtin', price: 5340, city: 'delhi', commissionPct: 20, supplier: 'Supplier B' },
-    { hotelId: 'b3', name: 'Bay Suites', price: 4900, city: 'mumbai', commissionPct: 15, supplier: 'Supplier B' }
+    { name: 'Holtin', price: 5340, supplier: 'Supplier B', commissionPct: 20 },
+    { name: 'Radison', price: 5900, supplier: 'Supplier A', commissionPct: 13 },
+    { name: 'Harbor Inn', price: 6200, supplier: 'Supplier A', commissionPct: 12 },
+    { name: 'Bay Suites', price: 4900, supplier: 'Supplier B', commissionPct: 15 }
   ]);
 });
 
@@ -22,6 +24,6 @@ test('matches names across case and whitespace and keeps the first offer on a ti
   ]);
 
   assert.deepEqual(hotels, [
-    { hotelId: 'a1', city: 'delhi', name: ' Holtin ', price: 50, commissionPct: 10, supplier: 'Supplier A' }
+    { name: 'Holtin', price: 50, supplier: 'Supplier A', commissionPct: 10 }
   ]);
 });

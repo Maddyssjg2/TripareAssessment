@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { temporalAddress, temporalNamespace } from '../../common/config.js';
 import { TASK_QUEUE } from '../hotel/index.js';
-import {createRedisClient , getHotelsFromSupplier, saveHotelOffers} from '../redis/index.js';
+import { createRedisClient, createSaveHotelOffers, getHotelsFromSupplier } from '../redis/index.js';
 
 async function runWorker() {
   const connection = await NativeConnection.connect({ address: temporalAddress });
@@ -14,10 +14,10 @@ async function runWorker() {
       connection,
       namespace: temporalNamespace,
       taskQueue: TASK_QUEUE,
-      workflowsPath: fileURLToPath(new URL('./getHotels.js', import.meta.url)),
+      workflowsPath: fileURLToPath(new URL('../hotel/getHotels.js', import.meta.url)),
       activities: {
         getHotelsFromSupplier,
-        saveHotelOffers
+        saveHotelOffers: createSaveHotelOffers(redis)
       }
     });
     await worker.run();

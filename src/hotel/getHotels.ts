@@ -1,8 +1,18 @@
+import { proxyActivities } from '@temporalio/workflow';
 import { supplierIds, suppliers } from '../../common/suppliers.js';
 import type { Supplier } from '../../common/suppliers.js';
+import type { createSaveHotelOffers, getHotelsFromSupplier } from '../redis/index.js';
 import { getBestOffers } from './getBestOffers.js';
-import type { BestOffer , SupplierResponse } from './getBestOffers.js';
-import { fetchHotelsFromSupplier } from './suppliers.js';
+import type { BestOffer, SupplierResponse } from './getBestOffers.js';
+
+const activities = proxyActivities<{
+  getHotelsFromSupplier: typeof getHotelsFromSupplier;
+  saveHotelOffers: ReturnType<typeof createSaveHotelOffers>;
+}>({
+  startToCloseTimeout: '3s',
+  scheduleToCloseTimeout: '8s',
+  retry: { maximumAttempts: 2 }
+});
 
 export interface HotelSearchQuery {
   city: string;
@@ -16,24 +26,26 @@ interface HotelSearchResult {
 }
 
 export async function getHotels(query: HotelSearchQuery): Promise<HotelSearchResult> {
+  const results = await Promise.allSettled(
+    supplierIds.map(supplierId => activities.getHotelsFromSupplier(supplierId, query.city))
+  );
 
-    const results = await Promise.allSettled(supplierIds.map(supplierId => fetchHotelsFromSupplier(supplierId, query.city)));
+  const supplierResponses: SupplierResponse[] = [];
+  const failedSuppliers: Supplier[] = [];
 
-    const supplierResponses: SupplierResponse[] = [];
-    const failedSuppliers: Supplier[] = [];
-
-    for (const [index, result] of results.entries()) {
-        const supplierId = supplierIds[index];
-        const supplierName = suppliers[supplierId];
-
-        if (result.status === 'fulfilled') {
-            supplierResponses.push({ supplier: supplierName, hotels: result.value });
-        }
-        else {
-            failedSuppliers.push(supplierName);
-        }
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'fulfilled') {
+      supplierResponses.push(result.value);
+    } else {
+      failedSuppliers.push(suppliers[supplierIds[index]]);
     }
+  }
 
-    const hotels = getBestOffers(supplierResponses);
-    return { hotels, failedSuppliers };
+  if (supplierResponses.length === 0) {
+    return { hotels: [], failedSuppliers };
+  }
+
+  const bestOffers = getBestOffers(supplierResponses);
+  const hotels = await activities.saveHotelOffers(query, bestOffers, failedSuppliers.length > 0);
+  return { hotels, failedSuppliers };
 }

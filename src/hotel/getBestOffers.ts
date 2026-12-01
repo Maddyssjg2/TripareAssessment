@@ -14,18 +14,24 @@ export interface BestOffer {
 }
 
 export function getBestOffers(supplierResponses: SupplierResponse[]): BestOffer[] {
-    const bestByCityName = new Map<string, BestOffer>();
+    const bestByName = new Map<string, BestOffer>();
 
     for (const { supplier, hotels } of supplierResponses) {
         for (const hotel of hotels) {
-            const city = hotel.city.toLowerCase();
-            const currentBest = bestByCityName.get(city);
+            const name = hotel.name.trim();
+            const key = name.toLowerCase();
+            const currentBest = bestByName.get(key);
 
             if (!currentBest || hotel.price < currentBest.price) {
-                bestByCityName.set(city, { ...hotel, supplier });
+                bestByName.set(key, {
+                    name,
+                    price: hotel.price,
+                    supplier,
+                    commissionPct: hotel.commissionPct
+                });
             }
         }
     }
 
-    return Array.from(bestByCityName.values());
+    return Array.from(bestByName.values());
 }

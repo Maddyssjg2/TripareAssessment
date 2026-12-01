@@ -28,27 +28,32 @@ export async function getHotelsFromSupplier(supplierId: SupplierId, city: string
       }
 }
 
-export async function saveHotelOffers({city , minPrice , maxPrice}: HotelSearchQuery, hotels: BestOffer[], redis: ReturnType<typeof createRedisClient>, partial:boolean) {
-     try {
-        const key = partial ? `hotels:${city}:partial` : `hotels:${city}`;
-        // Read the results in the same transaction that replaces the snapshot.
-        const transaction = redis.multi().del(key);
+export function createSaveHotelOffers(redis: ReturnType<typeof createRedisClient>) {
+  return async function saveHotelOffers(
+    { city, minPrice, maxPrice }: HotelSearchQuery,
+    hotels: BestOffer[],
+    partial: boolean
+  ): Promise<BestOffer[]> {
+    try {
+      const key = partial ? `hotels:${city}:partial` : `hotels:${city}`;
+      // Read the results in the same transaction that replaces the snapshot.
+      const transaction = redis.multi().del(key);
 
-        if (hotels.length > 0) {
-          const offers = hotels.map(hotel => ({ score: hotel.price, value: JSON.stringify(hotel) }));
-          transaction.zAdd(key, offers).expire(key, SNAPSHOT_TTL_SECONDS);
-        }
-
-        transaction.zRange(key, minPrice ?? '-inf', maxPrice ?? '+inf', { BY: 'SCORE' });
-        const members = (await transaction.exec()).at(-1);
-        if (!Array.isArray(members)) {
-          throw new Error('Redis returned an invalid hotel list');
-        }
-
-        return members.map(member => JSON.parse(member) as BestOffer);
-      } catch (error) {
-        log.error('Could not save hotel offers', { city, error: error instanceof Error ? error.message : error });
-        throw error;
+      if (hotels.length > 0) {
+        const offers = hotels.map(hotel => ({ score: hotel.price, value: JSON.stringify(hotel) }));
+        transaction.zAdd(key, offers).expire(key, SNAPSHOT_TTL_SECONDS);
       }
-}
 
+      transaction.zRange(key, minPrice ?? '-inf', maxPrice ?? '+inf', { BY: 'SCORE' });
+      const members = (await transaction.exec()).at(-1);
+      if (!Array.isArray(members)) {
+        throw new Error('Redis returned an invalid hotel list');
+      }
+
+      return members.map(member => JSON.parse(member) as BestOffer);
+    } catch (error) {
+      log.error('Could not save hotel offers', { city, error: error instanceof Error ? error.message : error });
+      throw error;
+    }
+  };
+}
