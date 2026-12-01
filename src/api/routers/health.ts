@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import { getHealth } from '../controllers/health.js';
+import { getServerHealth } from '../controllers/healthCheck.js';
 
-export const healthRouter = Router();
-healthRouter.get('/health', getHealth);
+const healthCheckRouter = Router();
+healthCheckRouter.get('/health', getServerHealth);
+
+export default healthCheckRouter;

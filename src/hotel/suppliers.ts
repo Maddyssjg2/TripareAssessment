@@ -4,6 +4,7 @@
 import { supplierBaseUrl } from '../../common/config.js';
 import { suppliers, supplierIds } from '../../common/suppliers.js';
 import type { SupplierId } from '../../common/suppliers.js';
+import { validateSupplierHotels } from '../../common/schemaValidations.js';
 
 export interface SupplierHotelResponse {
     hotelId: string;
@@ -43,12 +44,12 @@ export async function fetchHotelsFromSupplier(supplierId: SupplierId, city?: str
         throw new Error(`${suppliers[supplierId]} returned HTTP ${response.status}`);
     }
 
-    const hotels: unknown = await response.json();
+    const hotels: any = await response.json();
     if (!validateSupplierHotels(hotels)) {
         throw new Error(`${suppliers[supplierId]} returned invalid hotel data`);
     }
 
-    return city === undefined ? hotels : hotels.filter(hotel => hotel.city.toLowerCase() === city);
+    return city === undefined ? hotels : hotels.filter((hotel: SupplierHotelResponse) => hotel.city.toLowerCase() === city);
 }
 
 
