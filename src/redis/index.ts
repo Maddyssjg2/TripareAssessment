@@ -5,7 +5,7 @@ import { suppliers } from '../../common/suppliers.js';
 import type { SupplierId } from '../../common/suppliers.js';
 import { fetchHotelsFromSupplier } from '../hotel/suppliers.js';
 import type { BestOffer, SupplierResponse } from '../hotel/getBestOffers.js';
-import { HotelSearchQuery } from '../hotel/index.js';
+import type { HotelSearchQuery } from '../hotel/index.js';
 
 const SNAPSHOT_TTL_SECONDS = 300;
 

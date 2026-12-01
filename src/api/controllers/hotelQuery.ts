@@ -1,0 +1,32 @@
+import type { Response } from 'express';
+import { isGrpcDeadlineError, TimeoutFailure, WorkflowFailedError } from '@temporalio/client';
+import { errorMessages, statusCodes } from '../../../common/errorMessage.js';
+import { supplierIds } from '../../../common/suppliers.js';
+import type { HotelSearchQuery } from '../../hotel/index.js';
+import { hotelCommon } from '../middlewares/helper.js';
+import type { QueryHandler, QueryLocals } from '../middlewares/requestValidator.js';
+
+export async function getHotels(res: Response<unknown, QueryLocals<HotelSearchQuery>>) {
+  try {
+    const { hotels, failedSuppliers } = await hotelCommon(res.locals.query);
+
+    if (failedSuppliers.length === supplierIds.length) {
+      return res.status(statusCodes.badGateway).json({ error: errorMessages.suppliersUnavailable });
+    }
+
+    if (failedSuppliers.length > 0) {
+      res.setHeader('X-Failed-Suppliers', failedSuppliers.join(', '));
+    }
+
+    return res.status(statusCodes.success).json(hotels);
+  } catch (error) {
+    const workflowTimedOut = error instanceof WorkflowFailedError && error.cause instanceof TimeoutFailure;
+    if (workflowTimedOut || isGrpcDeadlineError(error)) {
+      return res.status(statusCodes.gatewayTimeout).json({ error: errorMessages.searchTimedOut });
+    }
+
+    console.error('Hotel search failed', error);
+    return res.status(statusCodes.serviceUnavailable).json({ error: errorMessages.searchUnavailable });
+  }
+}
+

@@ -1,5 +1,5 @@
-import { Supplier } from '../../common/suppliers.js';
-import { SupplierHotelResponse } from './suppliers.js';
+import type { Supplier } from '../../common/suppliers.js';
+import type { SupplierHotelResponse } from './suppliers.js';
 
 export interface SupplierResponse {
     supplier: Supplier;
