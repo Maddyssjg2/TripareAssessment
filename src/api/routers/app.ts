@@ -1,9 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import healthCheckRouter from '../routers/healthCheck.js';
-import hotelQueryRouter from '../routers/hotelQuery.js';
-import supplierQueryRouter from '../routers/supplierQuery.js';
+import healthCheckRouter from './health.js';
+import hotelQueryRouter from './hotels.js';
+import supplierQueryRouter from './suppliers.js';
 
 const app = express();
 
