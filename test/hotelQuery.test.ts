@@ -46,10 +46,21 @@ test('routes normalized city queries to both named supplier controllers', async 
   assert.equal(supplierA.status, 200);
   assert.equal(supplierB.status, 200);
   assert.deepEqual(await supplierA.json(), [
-    { hotelId: 'a3', name: 'Harbor Inn', price: 6200, city: 'mumbai', commissionPct: 12 }
+    { hotelId: 'a6', name: 'Harbor Inn', price: 6200, city: 'mumbai', commissionPct: 12 },
+    { hotelId: 'a7', name: 'Bay Suites', price: 4900, city: 'mumbai', commissionPct: 14 },
+    { hotelId: 'a8', name: 'Sea View Hotel', price: 3500, city: 'mumbai', commissionPct: 10 },
+    { hotelId: 'a9', name: 'Harbor Inn', price: 7200, city: 'mumbai', commissionPct: 13 },
+    { hotelId: 'a10', name: 'City Comfort', price: 1800, city: 'mumbai', commissionPct: 9 },
+    { hotelId: 'a25', name: 'Harbor Inn', price: 6100, city: 'mumbai', commissionPct: 11 }
   ]);
   assert.deepEqual(await supplierB.json(), [
-    { hotelId: 'b3', name: 'Bay Suites', price: 4900, city: 'mumbai', commissionPct: 15 }
+    { hotelId: 'b6', name: 'Bay Suites', price: 4900, city: 'mumbai', commissionPct: 15 },
+    { hotelId: 'b7', name: 'Harbor Inn', price: 6800, city: 'mumbai', commissionPct: 12 },
+    { hotelId: 'b8', name: 'Sea View Hotel', price: 2500, city: 'mumbai', commissionPct: 10 },
+    { hotelId: 'b9', name: 'Bay Suites', price: 5200, city: 'mumbai', commissionPct: 17 },
+    { hotelId: 'b10', name: 'City Comfort', price: 1000, city: 'mumbai', commissionPct: 8 },
+    { hotelId: 'b25', name: 'Bay Suites', price: 4600, city: 'mumbai', commissionPct: 13 }
+
   ]);
 });
 

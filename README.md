@@ -6,11 +6,13 @@ Compare offers from two mock suppliers and return the cheapest offer per hotel n
 
 ## Run locally
 
-Start [Docker Desktop](https://docs.docker.com/get-docker/) on macOS or Windows. On Windows, use Linux containers. From the project folder, run:
+Install Node.js 24 and Docker with Compose. On Windows, use Linux containers. From the project folder, run:
 
 ```sh
-docker compose up --build --wait
+npm start
 ```
+
+`npm start` starts Docker Desktop if Docker Engine is stopped and the Desktop CLI is available. It builds the app image, starts the API, worker, Temporal, and Redis, then waits for the stack to be ready.
 
 Open [Hotel search](http://127.0.0.1:3000/api/hotels?city=delhi) or [Temporal UI](http://127.0.0.1:8233/namespaces/default/workflows). View the services under **Containers** in Docker Desktop. Stop the stack with `docker compose down`.
 
@@ -31,7 +33,7 @@ Open [Hotel search](http://127.0.0.1:3000/api/hotels?city=delhi) or [Temporal UI
    ```sh
    docker compose ps --all
    docker compose logs --tail=100
-   docker compose up --build --wait
+   npm start
    ```
 
 ### Run without Docker
@@ -42,17 +44,19 @@ From the project folder, run `npm ci` and `npm run build`. Then leave each comma
 
 1. `temporal server start-dev`
 2. `redis-server --bind 127.0.0.1`
-3. `npm start`
+3. `npm run start:api`
 4. `npm run worker`
 
 Open the same [hotel search](http://127.0.0.1:3000/api/hotels?city=delhi) and [Temporal UI](http://127.0.0.1:8233/namespaces/default/workflows) links.
 
 ## API
 
+Supplier fixtures live in [common/mockData.ts](common/mockData.ts). Edit the supplier arrays there and rerun `npm start` to rebuild the image.
+
 | Request | Result |
 | --- | --- |
 | `GET /api/hotels?city=delhi` | Cheapest offer per hotel name. A city with no offers returns `[]`. |
-| `GET /api/hotels?city=delhi&minPrice=5340&maxPrice=5500` | Only offers within the inclusive price range. Either bound can be omitted. |
+| `GET /api/hotels?city=delhi&minPrice=5100&maxPrice=5500` | Holtin at 5100. Price bounds are inclusive and either can be omitted. |
 | `GET /supplierA/hotels?city=delhi` | Raw mock offers from Supplier A. |
 | `GET /supplierB/hotels?city=delhi` | Raw mock offers from Supplier B. |
 | `GET /health` | Status of both suppliers. |
@@ -61,8 +65,10 @@ Example response for `GET /api/hotels?city=delhi`:
 
 ```json
 [
-  { "name": "Holtin", "price": 5340, "supplier": "Supplier B", "commissionPct": 20 },
-  { "name": "Radison", "price": 5900, "supplier": "Supplier A", "commissionPct": 13 }
+  { "name": "The Grand", "price": 3900, "supplier": "Supplier B", "commissionPct": 11 },
+  { "name": "Holtin", "price": 5100, "supplier": "Supplier B", "commissionPct": 18 },
+  { "name": "Radison", "price": 5900, "supplier": "Supplier A", "commissionPct": 13 },
+  { "name": "Taj Palace", "price": 7500, "supplier": "Supplier B", "commissionPct": 18 }
 ]
 ```
 

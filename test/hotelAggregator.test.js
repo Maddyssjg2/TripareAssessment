@@ -10,10 +10,23 @@ test('keeps the cheapest supplier offer and includes hotels listed by one suppli
   ]);
 
   assert.deepEqual(hotels, [
-    { name: 'Holtin', price: 5340, supplier: 'Supplier B', commissionPct: 20 },
+    { name: 'Holtin', price: 5100, supplier: 'Supplier B', commissionPct: 18 },
     { name: 'Radison', price: 5900, supplier: 'Supplier A', commissionPct: 13 },
-    { name: 'Harbor Inn', price: 6200, supplier: 'Supplier A', commissionPct: 12 },
-    { name: 'Bay Suites', price: 4900, supplier: 'Supplier B', commissionPct: 15 }
+    { name: 'Taj Palace', price: 7500, supplier: 'Supplier B', commissionPct: 18 },
+    { name: 'The Grand', price: 3900, supplier: 'Supplier B', commissionPct: 11 },
+    { name: 'Harbor Inn', price: 6100, supplier: 'Supplier A', commissionPct: 11 },
+    { name: 'Bay Suites', price: 4600, supplier: 'Supplier B', commissionPct: 13 },
+    { name: 'Sea View Hotel', price: 2500, supplier: 'Supplier B', commissionPct: 10 },
+    { name: 'City Comfort', price: 1000, supplier: 'Supplier B', commissionPct: 8 },
+    { name: 'Royal Orchid', price: 5500, supplier: 'Supplier A', commissionPct: 12 },
+    { name: 'Green Park', price: 2800, supplier: 'Supplier B', commissionPct: 11 },
+    { name: 'Budget Stay', price: 1200, supplier: 'Supplier A', commissionPct: 8 },
+    { name: 'Lake Palace', price: 6500, supplier: 'Supplier A', commissionPct: 13 },
+    { name: 'Hotel Sunrise', price: 2800, supplier: 'Supplier A', commissionPct: 10 },
+    { name: 'Grand Hyatt', price: 5800, supplier: 'Supplier A', commissionPct: 12 },
+    { name: 'Pearl Residency', price: 1800, supplier: 'Supplier B', commissionPct: 9 },
+    { name: 'The Park', price: 4200, supplier: 'Supplier A', commissionPct: 11 },
+    { name: 'Coastal Inn', price: 1300, supplier: 'Supplier B', commissionPct: 8 }
   ]);
 });
 

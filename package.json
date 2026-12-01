@@ -16,7 +16,8 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/src/api/server.js",
+    "start": "node scripts/start-docker.mjs",
+    "start:api": "node dist/src/api/server.js",
     "worker": "node dist/src/temporal/worker.js",
     "test": "npm run build && node --test dist/test/hotelAggregator.test.js dist/test/hotelQuery.test.js"
   },
