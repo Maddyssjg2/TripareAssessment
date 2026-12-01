@@ -1,14 +1,17 @@
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { isGrpcDeadlineError, TimeoutFailure, WorkflowFailedError } from '@temporalio/client';
 import { errorMessages, statusCodes } from '../../../common/errorMessage.js';
-import { supplierIds } from '../../../common/suppliers.js';
+import { supplierBOutageHeader, supplierIds } from '../../../common/suppliers.js';
 import type { HotelSearchQuery } from '../../hotel/index.js';
 import { hotelCommon } from '../middlewares/helper.js';
-import type { QueryHandler, QueryLocals } from '../middlewares/requestValidator.js';
+import type { QueryLocals } from '../middlewares/requestValidator.js';
 
-export async function getHotels(res: Response<unknown, QueryLocals<HotelSearchQuery>>) {
+export async function getHotels(req: Request, res: Response<unknown, QueryLocals<HotelSearchQuery>>) {
   try {
-    const { hotels, failedSuppliers } = await hotelCommon(res.locals.query);
+    const query = req.get(supplierBOutageHeader) === 'true'
+      ? { ...res.locals.query, simulateSupplierBDown: true }
+      : res.locals.query;
+    const { hotels, failedSuppliers } = await hotelCommon(query);
 
     if (failedSuppliers.length === supplierIds.length) {
       return res.status(statusCodes.badGateway).json({ error: errorMessages.suppliersUnavailable });

@@ -1,0 +1,561 @@
+{
+  "info": {
+    "name": "Tripare Assessment API",
+    "description": "Five example requests for the Tripare hotel API. Run the collection on a single local stack. The last request sends a header to simulate a Supplier B outage for that search only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Delhi hotel search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Keeps the cheapest offer for each hotel\", function () {",
+              "  const expected = [",
+              "    {",
+              "      \"name\": \"Holtin\",",
+              "      \"price\": 5340,",
+              "      \"supplier\": \"Supplier B\",",
+              "      \"commissionPct\": 20",
+              "    },",
+              "    {",
+              "      \"name\": \"Radison\",",
+              "      \"price\": 5900,",
+              "      \"supplier\": \"Supplier A\",",
+              "      \"commissionPct\": 13",
+              "    }",
+              "  ];",
+              "  pm.expect(pm.response.json()).to.deep.equal(expected);",
+              "});",
+              "pm.test(\"Both suppliers responded\", function () {",
+              "  pm.expect(pm.response.headers.has(\"X-Failed-Suppliers\")).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Send only the city. Both suppliers list Holtin and Radison. The API returns one offer per hotel with the winning supplier and commission.",
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=delhi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hotels"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "delhi",
+              "description": "City to search. The API trims whitespace and ignores letter case."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Two winning offers",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "delhi",
+                  "description": "City to search. The API trims whitespace and ignores letter case."
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"name\": \"Holtin\",\n    \"price\": 5340,\n    \"supplier\": \"Supplier B\",\n    \"commissionPct\": 20\n  },\n  {\n    \"name\": \"Radison\",\n    \"price\": 5900,\n    \"supplier\": \"Supplier A\",\n    \"commissionPct\": 13\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Unknown city",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns an empty array\", function () {",
+              "  const expected = [];",
+              "  pm.expect(pm.response.json()).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Neither mock supplier has offers for this city. The search still succeeds and returns an empty array.",
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=atlantis",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hotels"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "atlantis",
+              "description": "City to search. The API trims whitespace and ignores letter case."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "No hotels found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=atlantis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "atlantis",
+                  "description": "City to search. The API trims whitespace and ignores letter case."
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "[]"
+        }
+      ]
+    },
+    {
+      "name": "Delhi with price range",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Includes matching boundary and excludes offers above the range\", function () {",
+              "  const expected = [",
+              "    {",
+              "      \"name\": \"Holtin\",",
+              "      \"price\": 5340,",
+              "      \"supplier\": \"Supplier B\",",
+              "      \"commissionPct\": 20",
+              "    }",
+              "  ];",
+              "  pm.expect(pm.response.json()).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Redis filters the winning offers by inclusive price bounds. Holtin matches the lower bound. Radison is above the upper bound.",
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5340&maxPrice=5500",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hotels"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "delhi",
+              "description": "City to search. The API trims whitespace and ignores letter case."
+            },
+            {
+              "key": "minPrice",
+              "value": "5340",
+              "description": "Optional inclusive lower price bound."
+            },
+            {
+              "key": "maxPrice",
+              "value": "5500",
+              "description": "Optional inclusive upper price bound."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Only Holtin is in range",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5340&maxPrice=5500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "delhi",
+                  "description": "City to search. The API trims whitespace and ignores letter case."
+                },
+                {
+                  "key": "minPrice",
+                  "value": "5340",
+                  "description": "Optional inclusive lower price bound."
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "5500",
+                  "description": "Optional inclusive upper price bound."
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"name\": \"Holtin\",\n    \"price\": 5340,\n    \"supplier\": \"Supplier B\",\n    \"commissionPct\": 20\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Reversed price range",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Explains the invalid range\", function () {",
+              "  const expected = {",
+              "    \"error\": \"minPrice must be less than or equal to maxPrice\"",
+              "  };",
+              "  pm.expect(pm.response.json()).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "The minimum price exceeds the maximum price.",
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=6000&maxPrice=5000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hotels"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "delhi",
+              "description": "City to search. The API trims whitespace and ignores letter case."
+            },
+            {
+              "key": "minPrice",
+              "value": "6000",
+              "description": "Optional inclusive lower price bound."
+            },
+            {
+              "key": "maxPrice",
+              "value": "5000",
+              "description": "Optional inclusive upper price bound."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Minimum must not exceed maximum",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi&minPrice=6000&maxPrice=5000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "delhi",
+                  "description": "City to search. The API trims whitespace and ignores letter case."
+                },
+                {
+                  "key": "minPrice",
+                  "value": "6000",
+                  "description": "Optional inclusive lower price bound."
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "5000",
+                  "description": "Optional inclusive upper price bound."
+                }
+              ]
+            }
+          },
+          "code": 400,
+          "status": "Bad Request",
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": \"minPrice must be less than or equal to maxPrice\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Hotel search with Supplier B down",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Names the failed supplier\", function () {",
+              "  pm.expect(pm.response.headers.get(\"X-Failed-Suppliers\")).to.equal(\"Supplier B\");",
+              "});",
+              "pm.test(\"Returns only Supplier A offers\", function () {",
+              "  const expected = [",
+              "    {",
+              "      \"name\": \"Radison\",",
+              "      \"price\": 5900,",
+              "      \"supplier\": \"Supplier A\",",
+              "      \"commissionPct\": 13",
+              "    },",
+              "    {",
+              "      \"name\": \"Holtin\",",
+              "      \"price\": 6000,",
+              "      \"supplier\": \"Supplier A\",",
+              "      \"commissionPct\": 10",
+              "    }",
+              "  ];",
+              "  pm.expect(pm.response.json()).to.deep.equal(expected);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Simulate-Supplier-B-Down",
+            "value": "true",
+            "description": "Make Supplier B return HTTP 503 for this search only."
+          }
+        ],
+        "description": "Send the outage header with this search. Temporal retries Supplier B after its mock endpoint returns HTTP 503. The API returns Supplier A’s offers and identifies Supplier B in the X-Failed-Suppliers response header.",
+        "url": {
+          "raw": "{{baseUrl}}/api/hotels?city=delhi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hotels"
+          ],
+          "query": [
+            {
+              "key": "city",
+              "value": "delhi",
+              "description": "City to search. The API trims whitespace and ignores letter case."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Partial results from Supplier A",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Simulate-Supplier-B-Down",
+                "value": "true",
+                "description": "Make Supplier B return HTTP 503 for this search only."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels?city=delhi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ],
+              "query": [
+                {
+                  "key": "city",
+                  "value": "delhi",
+                  "description": "City to search. The API trims whitespace and ignores letter case."
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-failed-suppliers",
+              "value": "Supplier B"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"name\": \"Radison\",\n    \"price\": 5900,\n    \"supplier\": \"Supplier A\",\n    \"commissionPct\": 13\n  },\n  {\n    \"name\": \"Holtin\",\n    \"price\": 6000,\n    \"supplier\": \"Supplier A\",\n    \"commissionPct\": 10\n  }\n]"
+        }
+      ]
+    }
+  ]
+}

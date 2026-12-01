@@ -18,6 +18,7 @@ export interface HotelSearchQuery {
   city: string;
   minPrice?: number;
   maxPrice?: number;
+  simulateSupplierBDown?: boolean;
 }
 
 interface HotelSearchResult {
@@ -27,7 +28,12 @@ interface HotelSearchResult {
 
 export async function getHotels(query: HotelSearchQuery): Promise<HotelSearchResult> {
   const results = await Promise.allSettled(
-    supplierIds.map(supplierId => activities.getHotelsFromSupplier(supplierId, query.city))
+    supplierIds.map(supplierId => {
+      if (supplierId === 'supplierB' && query.simulateSupplierBDown) {
+        return activities.getHotelsFromSupplier(supplierId, query.city, true);
+      }
+      return activities.getHotelsFromSupplier(supplierId, query.city);
+    })
   );
 
   const supplierResponses: SupplierResponse[] = [];

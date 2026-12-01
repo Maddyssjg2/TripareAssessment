@@ -2,7 +2,7 @@
 // Will keep the mock data here itself since we don't have any external API to call.
 
 import { supplierBaseUrl } from '../../common/config.js';
-import { suppliers, supplierIds } from '../../common/suppliers.js';
+import { suppliers, supplierIds, supplierBOutageHeader } from '../../common/suppliers.js';
 import type { SupplierId } from '../../common/suppliers.js';
 import { validateSupplierHotels } from '../../common/schemaValidations.js';
 
@@ -33,13 +33,20 @@ export function getMockHotels(supplierId: SupplierId, city?: string): SupplierHo
 
 //Using URL and fetch so Temporal can be used and record the req and res.
 
-export async function fetchHotelsFromSupplier(supplierId: SupplierId, city?: string): Promise<SupplierHotelResponse[]> {
+export async function fetchHotelsFromSupplier(
+    supplierId: SupplierId,
+    city?: string,
+    simulateOutage = false
+): Promise<SupplierHotelResponse[]> {
     const url = new URL(`/${supplierId}/hotels`, supplierBaseUrl);
     if (city !== undefined) {
         url.searchParams.set('city', city);
     }
 
-    const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
+    const response = await fetch(url, {
+        headers: simulateOutage ? { [supplierBOutageHeader]: 'true' } : undefined,
+        signal: AbortSignal.timeout(2000)
+    });
     if (!response.ok) {
         throw new Error(`${suppliers[supplierId]} returned HTTP ${response.status}`);
     }

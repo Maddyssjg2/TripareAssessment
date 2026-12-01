@@ -15,11 +15,15 @@ export function createRedisClient() {
   return client;
 }
 
-export async function getHotelsFromSupplier(supplierId: SupplierId, city: string): Promise<SupplierResponse> {
+export async function getHotelsFromSupplier(
+  supplierId: SupplierId,
+  city: string,
+  simulateOutage = false
+): Promise<SupplierResponse> {
     const supplier = suppliers[supplierId];
 
       try {
-        const hotels = await fetchHotelsFromSupplier(supplierId, city);
+        const hotels = await fetchHotelsFromSupplier(supplierId, city, simulateOutage);
         log.info('Fetched supplier hotels', { city, supplier, count: hotels.length });
         return { supplier, hotels };
       } catch (error) {
